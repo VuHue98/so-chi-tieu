@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sổ chi tiêu</title>
+  <meta name="description" content="Ghi lại đầu vào, đầu ra theo tháng, dữ liệu nằm trên điện thoại của bạn.">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Chi tiêu">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="month-bar">
+    <button id="prev" class="icon-btn">‹</button>
+    <h1 id="period" aria-live="polite"></h1>
+    <button id="next" class="icon-btn">›</button>
+  </header>
+
+  <main>
+    <div class="card">
+      <p id="net-label" class="label"></p>
+      <p id="net" class="hero"></p>
+      <dl class="pair">
+        <div><dt>Tổng đầu vào</dt><dd id="sum-income"></dd></div>
+        <div><dt>Tổng đầu ra</dt><dd id="sum-expense"></dd></div>
+      </dl>
+    </div>
+
+    <section id="view-month">
+      <h2 class="section">Đầu vào</h2>
+      <div id="incomes" class="group"></div>
+      <h2 class="section">Đầu ra</h2>
+      <div id="expenses" class="group"></div>
+      <button id="budget-card" class="card budget"></button>
+    </section>
+
+    <section id="view-year" hidden>
+      <div class="card">
+        <h2>Đầu vào và đầu ra từng tháng</h2>
+        <p class="legend"><span class="key income"></span>Đầu vào <span class="key expense"></span>Đầu ra</p>
+        <div id="by-month"></div>
+        <p id="readout" class="muted" aria-live="polite"></p>
+        <details><summary>Xem dạng bảng</summary><div id="month-table"></div></details>
+      </div>
+      <div class="card">
+        <h2>Đầu vào cả năm</h2>
+        <div id="income-by-title"></div>
+      </div>
+      <div class="card">
+        <h2>Đầu ra cả năm</h2>
+        <div id="expense-by-title"></div>
+      </div>
+    </section>
+
+    <div id="label-card" class="card">
+      <h2>Đầu ra theo nhãn</h2>
+      <div id="by-label"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sao lưu dữ liệu</h2>
+      <p id="backup-status" class="muted"></p>
+      <div class="actions">
+        <button id="backup" class="primary">Sao lưu</button>
+        <button id="restore" class="soft">Khôi phục</button>
+      </div>
+      <input type="file" id="restore-file" aria-label="Chọn file sao lưu" hidden>
+    </div>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="month" aria-current="page">Tháng</button>
+    <button id="add" aria-label="Thêm đầu ra">+</button>
+    <button data-tab="year">Năm</button>
+  </nav>
+
+  <dialog id="tx-dialog" aria-labelledby="tx-title">
+    <form id="tx-form" novalidate>
+      <div class="sheet-head">
+        <h2 id="tx-title"></h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <p id="tx-month" class="muted"></p>
+      <label class="field" id="title-field">Tên khoản
+        <input name="title" maxlength="60" autocomplete="off" list="titles">
+      </label>
+      <datalist id="titles"></datalist>
+      <label class="field">Số tiền (đồng)
+        <span class="amount-row">
+          <input name="amount" class="money" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="tx-error">
+          <button type="button" class="soft" data-thousand>.000</button>
+        </span>
+      </label>
+      <p id="tx-error" class="error" role="alert"></p>
+      <fieldset id="label-field">
+        <legend>Nhãn</legend>
+        <div id="label-chips" class="chips"></div>
+        <button type="button" id="edit-label" class="link">Sửa nhãn đang chọn</button>
+      </fieldset>
+      <div class="actions">
+        <button type="button" id="delete" class="danger">Xoá</button>
+        <button class="primary">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="label-dialog" aria-labelledby="label-title">
+    <form id="label-form" novalidate>
+      <div class="sheet-head">
+        <h2 id="label-title"></h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <label class="field">Tên nhãn
+        <input name="name" maxlength="30" autocomplete="off" placeholder="Ví dụ: Thiết yếu" aria-describedby="label-error">
+      </label>
+      <p id="label-error" class="error" role="alert"></p>
+      <fieldset>
+        <legend>Màu</legend>
+        <div id="swatches" class="swatches"></div>
+        <label class="custom-color"><input type="color" name="custom"> Chọn màu khác</label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" id="delete-label" class="danger">Xoá nhãn</button>
+        <button class="primary">Lưu nhãn</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="budget-dialog" aria-labelledby="budget-title">
+    <form id="budget-form" novalidate>
+      <div class="sheet-head">
+        <h2 id="budget-title">Hạn mức chi mỗi tháng</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <label class="field">Số tiền (đồng)
+        <span class="amount-row">
+          <input name="amount" class="money" inputmode="numeric" autocomplete="off" placeholder="0">
+          <button type="button" class="soft" data-thousand>.000</button>
+        </span>
+      </label>
+      <p class="muted">Áp dụng cho mọi tháng. App cảnh báo khi bạn chi tới 80%. Để trống nếu không muốn đặt hạn mức.</p>
+      <div class="actions"><button class="primary">Lưu</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" hidden><span></span><button hidden>Hoàn tác</button></div>
+  <script src="app.js"></script>
+</body>
+</html>
